@@ -1,0 +1,666 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head><title>Dashboard</title></head>
+<body style="font-family: sans-serif; padding: 2rem;">
+    <style>
+        .btn-signout {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+
+            
+        }
+    </style>
+  
+    <h1>Welcome, {{ request.user.username }}!</h1>
+    <p>You are successfully signed in via the SQL database.</p>
+
+    <form method="POST" action="{% url 'signout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn-signout">Sign Out</button>
+    </form>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard · {{ request.user.username }}</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-primary: #00030a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --success-bg: #dcfce7;
+            --success-text: #15803d;
+            --shadow-sm: 0 1px 2px rgba(7, 7, 7, 0.952);
+            --shadow-md: 0 4px 12px rgba(3, 3, 3, 0.904);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #01040c;
+            --bg-surface: #000308;
+            --bg-subtle: #7b95be;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #000102;
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --accent-soft: rgba(129, 159, 209, 0.15);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --success-bg: rgba(34, 197, 94, 0.938);
+            --success-text: #4ade80;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.966);
+            --shadow-md: 0 4px 16px rgb(0, 0, 0);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.5rem 1rem;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 20;
+            transition: transform 0.25s ease, background-color 0.25s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            padding: 0 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .nav-links {
+            margin-top: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: none;
+            border-radius: 5px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.925rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.18s;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .nav-btn.active {
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .user-card-mini {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.5rem;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .user-meta {
+            overflow: hidden;
+        }
+
+        .user-meta .name {
+            font-size: 0.7rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-meta .role {
+            font-size: 0.55rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-signout {
+            width: 100%;
+            padding: 0.65rem;
+            background-color: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-signout:hover {
+            background-color: var(--danger-hover);
+        }
+
+        /* Main Area */
+        .main-wrapper {
+            margin-left: 250px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            height: 64px;
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.4rem 0.65rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.45rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent);
+        }
+
+        /* Content Container */
+        .content {
+            max-width: 1050px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            color: #ffffff;
+            padding: 2rem;
+            border-radius: 9px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .hero-card h1 {
+            font-size: 1.65rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .hero-card p {
+            color: #dbeafe;
+            font-size: 0.925rem;
+        }
+
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.825rem;
+            font-weight: 600;
+        }
+
+        /* Tab Panels */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stat-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.35rem;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .pill-active {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.825rem;
+            font-weight: 600;
+        }
+
+        .pill-active::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+
+        /* Detail Table Card */
+        .panel-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.925rem;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-key {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-val {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .copy-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: inline-block;
+            }
+            .content {
+                padding: 0 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span>MyApp</span>
+            </div>
+
+            <nav class="nav-links">
+                <button class="nav-btn active" data-tab="overview">Overview</button>
+                <button class="nav-btn" data-tab="profile">SQL Profile</button>
+                <button class="nav-btn" data-tab="security">Session & Security</button>
+            </nav>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-card-mini">
+                <div class="avatar">{{ request.user.username|slice:":1" }}</div>
+                <div class="user-meta">
+                    <div class="name">{{ request.user.username }}</div>
+                    <div class="role">{% if request.user.is_superuser %}Administrator{% else %}Member{% endif %}</div>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'signout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-signout">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <span class="page-title" id="topbarTitle">Overview</span>
+            </div>
+            <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+        </header>
+
+        <main class="content">
+            <section class="hero-card">
+                <div>
+                    <h1 id="greetingText">Welcome back, {{ request.user.username }}!</h1>
+                    <p>Authenticated via Django &amp; SQL database.</p>
+                </div>
+                <div class="hero-badge">SQL ID #{{ request.user.id }}</div>
+            </section>
+
+            <!-- Tab 1: Overview -->
+            <div class="tab-panel active" id="tab-overview">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Session Status</div>
+                        <div class="stat-value"><span class="pill-active">Active</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Member Since</div>
+                        <div class="stat-value">{{ request.user.date_joined|date:"M d, Y" }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Last Login</div>
+                        <div class="stat-value">{{ request.user.last_login|date:"M d, Y · H:i" }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Account Type</div>
+                        <div class="stat-value">{% if request.user.is_superuser %}Superuser{% else %}Standard{% endif %}</div>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h2>Quick Account Summary</h2>
+                    <div class="detail-row">
+                        <span class="detail-key">Username</span>
+                        <span class="detail-val">
+                            <span id="usernameVal">{{ request.user.username }}</span>
+                            <button type="button" class="copy-btn" onclick="copyText('usernameVal', this)">Copy</button>
+                        </span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Email Address</span>
+                        <span class="detail-val">{{ request.user.email|default:"Not configured" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Database Active Flag</span>
+                        <span class="detail-val">{% if request.user.is_active %}True{% else %}False{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: SQL Profile -->
+            <div class="tab-panel" id="tab-profile">
+                <div class="panel-card">
+                    <h2>Database Record (auth_user)</h2>
+                    <div class="detail-row">
+                        <span class="detail-key">Primary Key (ID)</span>
+                        <span class="detail-val">{{ request.user.id }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">First Name</span>
+                        <span class="detail-val">{{ request.user.first_name|default:"—" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Last Name</span>
+                        <span class="detail-val">{{ request.user.last_name|default:"—" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Email</span>
+                        <span class="detail-val">{{ request.user.email|default:"—" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Date Joined</span>
+                        <span class="detail-val">{{ request.user.date_joined|date:"F j, Y, P" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Session & Security -->
+            <div class="tab-panel" id="tab-security">
+                <div class="panel-card">
+                    <h2>Security &amp; Authentication</h2>
+                    <div class="detail-row">
+                        <span class="detail-key">CSRF Protection</span>
+                        <span class="detail-val"><span class="pill-active">Enabled</span></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Password Storage</span>
+                        <span class="detail-val">PBKDF2 SHA-256 Hash</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Staff Access</span>
+                        <span class="detail-val">{% if request.user.is_staff %}Enabled{% else %}Disabled{% endif %}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-key">Last Authenticated</span>
+                        <span class="detail-val">{{ request.user.last_login|timesince }} ago</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 1. Dynamic time-of-day greeting
+        const hour = new Date().getHours();
+        const username = "{{ request.user.username|escapejs }}";
+        const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+        document.getElementById("greetingText").textContent = `${greeting}, ${username}!`;
+
+        // 2. Sidebar tab switching
+        const navButtons = document.querySelectorAll(".nav-btn");
+        const panels = document.querySelectorAll(".tab-panel");
+        const topbarTitle = document.getElementById("topbarTitle");
+
+        navButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                navButtons.forEach(b => b.classList.remove("active"));
+                panels.forEach(p => p.classList.remove("active"));
+
+                btn.classList.add("active");
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+                topbarTitle.textContent = btn.textContent;
+                document.getElementById("sidebar").classList.remove("open");
+            });
+        });
+
+        // 3. Persistent Dark/Light Theme Toggle
+        const themeToggle = document.getElementById("themeToggle");
+        const htmlEl = document.documentElement;
+        const savedTheme = localStorage.getItem("dashboard-theme") || "light";
+        htmlEl.setAttribute("data-theme", savedTheme);
+        themeToggle.textContent = savedTheme === "dark" ? "Light Mode" : "Dark Mode";
+
+        themeToggle.addEventListener("click", () => {
+            const nextTheme = htmlEl.getAttribute("data-theme") === "light" ? "dark" : "light";
+            htmlEl.setAttribute("data-theme", nextTheme);
+            localStorage.setItem("dashboard-theme", nextTheme);
+            themeToggle.textContent = nextTheme === "dark" ? "Light Mode" : "Dark Mode";
+        });
+
+        // 4. Mobile sidebar toggle
+        document.getElementById("menuToggle").addEventListener("click", () => {
+            document.getElementById("sidebar").classList.toggle("open");
+        });
+
+        // 5. One-click copy helper
+        function copyText(elementId, btn) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text);
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+        }
+    </script>
+</body>
+</html>
+
